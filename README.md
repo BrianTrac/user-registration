@@ -245,65 +245,59 @@ user-registration/
 
 ## 🌐 Deployment
 
-### Backend Deployment Options
+> **🚀 Deploy to Railway in 10 minutes!**  
+> See [RAILWAY_QUICK_DEPLOY.md](./RAILWAY_QUICK_DEPLOY.md) for quick setup  
+> Or [DEPLOYMENT.md](./DEPLOYMENT.md) for comprehensive guide
 
-1. **Heroku**
+### Recommended: Railway (Both Services)
 
-   ```bash
-   heroku create your-app-name
-   git push heroku main
-   ```
+Deploy both frontend and backend to Railway with automated GitHub Actions:
 
-2. **Railway**
+1. **Create Railway Account**: [railway.app](https://railway.app)
+2. **Deploy Services**:
+   - Backend: NestJS on Node.js runtime
+   - Frontend: React via Docker + nginx
+3. **Setup GitHub Actions**: Auto-deploy on push
+4. **Free Tier**: $5 credit/month (both services fit!)
 
-   - Connect GitHub repo
-   - Set environment variables
-   - Deploy automatically
+**Quick Commands:**
 
-3. **AWS Elastic Beanstalk**
+```bash
+# Install Railway CLI
+npm install -g @railway/cli
 
-   - Package application
-   - Deploy via EB CLI
-
-4. **DigitalOcean App Platform**
-   - Connect GitHub repo
-   - Configure build settings
-
-### Frontend Deployment Options
-
-1. **Vercel** (Recommended)
-
-   ```bash
-   npm install -g vercel
-   vercel
-   ```
-
-2. **Netlify**
-
-   - Drag and drop `dist` folder
-   - Or connect GitHub repo
-
-3. **GitHub Pages**
-   ```bash
-   npm run build
-   # Deploy dist folder
-   ```
+# Login and deploy
+railway login
+cd backend && railway up
+cd ../frontend && railway up
+```
 
 ### Environment Variables
 
-**Backend (Production):**
+**Backend (Railway):**
 
-```
-PORT=5000
+```env
 NODE_ENV=production
-FRONTEND_URL=https://your-frontend-url.com
+PORT=5000
+FRONTEND_URL=https://your-frontend.railway.app
 ```
 
-**Frontend (Production):**
+**Frontend (Railway):**
 
+```env
+VITE_API_URL=https://your-backend.railway.app
 ```
-VITE_API_URL=https://your-backend-url.com
-```
+
+### GitHub Actions Setup
+
+See [GITHUB_ACTIONS.md](./GITHUB_ACTIONS.md) for complete CI/CD configuration.
+
+Required GitHub Secrets:
+
+- `RAILWAY_TOKEN`
+- `RAILWAY_BACKEND_SERVICE_ID`
+- `RAILWAY_FRONTEND_SERVICE_ID`
+- `VITE_API_URL`
 
 ## 📊 Rubric Compliance (10/10 Points)
 

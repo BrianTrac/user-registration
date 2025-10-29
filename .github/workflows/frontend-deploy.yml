@@ -1,10 +1,11 @@
-name: Deploy Frontend to Vercel
+name: Deploy Frontend to Railway
 
 on:
   push:
     branches: [main]
     paths:
       - "frontend/**"
+      - ".github/workflows/frontend-deploy.yml"
   pull_request:
     branches: [main]
     paths:
@@ -41,15 +42,15 @@ jobs:
         working-directory: ./frontend
         run: |
           if [ -d "dist" ]; then
-            echo "Build successful!"
+            echo "✅ Build successful!"
             ls -la dist
           else
-            echo "Build failed!"
+            echo "❌ Build failed!"
             exit 1
           fi
 
   deploy:
-    name: Deploy to Vercel
+    name: Deploy to Railway
     needs: test
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -58,29 +59,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
 
-      - name: Install Vercel CLI
-        run: npm install -g vercel@latest
-
-      - name: Pull Vercel Environment Information
-        working-directory: ./frontend
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-
-      - name: Build Project Artifacts
+      - name: Deploy Frontend to Railway
         working-directory: ./frontend
         env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-
-      - name: Deploy Project Artifacts to Vercel
-        working-directory: ./frontend
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
-          url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
-          echo "Deployed to: $url"
+          railway up --service ${{ secrets.RAILWAY_FRONTEND_SERVICE_ID }}
+          echo "✅ Frontend deployed successfully!"
 
-      - name: Deployment Status
-        run: echo "Frontend deployment completed!"
+      - name: Deployment Summary
+        run: |
+          echo "## 🚀 Frontend Deployment Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Frontend service deployed to Railway." >> $GITHUB_STEP_SUMMARY
+          echo "Check Railway dashboard for live URL." >> $GITHUB_STEP_SUMMARY

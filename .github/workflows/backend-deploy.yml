@@ -63,7 +63,10 @@ jobs:
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
-          railway up --service ${{ secrets.RAILWAY_SERVICE_ID }} || echo "Deployment triggered"
+          railway up --service ${{ secrets.RAILWAY_BACKEND_SERVICE_ID }}
+          echo "✅ Backend deployed successfully!"
 
       - name: Deployment Status
-        run: echo "Backend deployment completed!"
+        run: |
+          echo "## 🚀 Backend Deployment Complete" >> $GITHUB_STEP_SUMMARY
+          echo "Backend service deployed to Railway." >> $GITHUB_STEP_SUMMARY

@@ -1,8 +1,8 @@
-# 🚀 GitHub Actions Deployment - Complete Guide
+# 🚀 GitHub Actions CI/CD - Railway Deployment
 
 ## ✅ What Has Been Set Up
 
-Your project is now configured with **automated CI/CD using GitHub Actions**. Here's what's ready:
+Your project is configured with **automated CI/CD using GitHub Actions** to deploy both services to **Railway**.
 
 ### 📁 Files Created
 
@@ -10,16 +10,19 @@ Your project is now configured with **automated CI/CD using GitHub Actions**. He
 user-registration/
 ├── .github/
 │   ├── workflows/
-│   │   ├── backend-deploy.yml   # ✅ Backend deployment workflow
-│   │   └── frontend-deploy.yml  # ✅ Frontend deployment workflow
-│   └── SETUP.md                 # ✅ Quick setup guide
-└── DEPLOYMENT.md                # ✅ Complete deployment guide
+│   │   ├── backend-deploy.yml   # ✅ Backend → Railway (Node.js)
+│   │   └── frontend-deploy.yml  # ✅ Frontend → Railway (Docker)
+│   └── RAILWAY_SETUP.md         # ✅ Technical reference
+├── frontend/
+│   ├── Dockerfile               # ✅ Frontend container config
+│   └── nginx.conf               # ✅ SPA routing config
+└── RAILWAY_QUICK_DEPLOY.md      # ✅ 10-min setup guide
 ```
 
 ### 🔄 How It Works
 
 ```
-Developer                 GitHub                    Cloud
+Developer                 GitHub                    Railway
    │                        │                         │
    ├──1. Push Code────────→ │                         │
    │                        │                         │
@@ -27,74 +30,74 @@ Developer                 GitHub                    Cloud
    │                        │                         │
    │                        ├──3. Build & Test────→  │
    │                        │                         │
-   │                        ├──4. Deploy Backend──→ Railway
+   │                        ├──4. Deploy Backend──→ Railway (Node.js)
    │                        │                         │
-   │                        └──5. Deploy Frontend─→ Vercel
+   │                        └──5. Deploy Frontend─→ Railway (Docker)
    │                                                  │
-   └──────────6. App Live! ◄───────────────────────┘
+   └──────────6. Both Apps Live! ◄──────────────────┘
 ```
 
-## 🎯 To Complete Deployment, Follow These Steps:
+## 🎯 Quick Setup (3 Steps)
 
-### 1️⃣ Create GitHub Repository
+### 1️⃣ Deploy to Railway First
 
-```bash
-cd d:\KHTN\WebNC\user-registration
-git init
-git add .
-git commit -m "Initial commit with GitHub Actions"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/user-registration.git
-git push -u origin main
+Before GitHub Actions can work, you need Railway services running:
+
+**Quick Method**: Follow [RAILWAY_QUICK_DEPLOY.md](./RAILWAY_QUICK_DEPLOY.md) (10 minutes)
+
+**Or Manual Setup**:
+
+1. Visit [railway.app](https://railway.app) and login with GitHub
+2. Create new project from your repo
+3. Deploy backend service (Node.js runtime)
+4. Deploy frontend service (Docker)
+5. Generate domains for both services
+
+### 2️⃣ Get Required Secrets
+
+You need 4 GitHub Secrets. Use Railway CLI:
+
+```powershell
+# Install Railway CLI
+npm install -g @railway/cli
+
+# Login
+railway login
+
+# Get backend Service ID
+cd backend
+railway link
+railway status
+# Copy "Service ID"
+
+# Get frontend Service ID
+cd ../frontend
+railway link
+railway status
+# Copy "Service ID"
 ```
 
-### 2️⃣ Setup Railway (Backend Hosting)
+**Required Secrets**:
 
-1. Visit [railway.app](https://railway.app)
-2. Sign in with GitHub
-3. Create new project from your repo
-4. Configure backend settings
-5. Get Railway Token and Service ID
+- `RAILWAY_TOKEN` - From Railway Dashboard → Account → Tokens
+- `RAILWAY_BACKEND_SERVICE_ID` - From backend `railway status`
+- `RAILWAY_FRONTEND_SERVICE_ID` - From frontend `railway status`
+- `VITE_API_URL` - Your backend Railway domain
 
-**Detailed instructions**: See [DEPLOYMENT.md](./DEPLOYMENT.md#step-2-backend-deployment-railway--github-actions)
+### 3️⃣ Add GitHub Secrets
 
-### 3️⃣ Setup Vercel (Frontend Hosting)
+Go to: `https://github.com/YOUR_USERNAME/user-registration/settings/secrets/actions`
 
-1. Visit [vercel.com](https://vercel.com)
-2. Sign in with GitHub
-3. Import your repository
-4. Configure frontend settings
-5. Get Vercel Token and Project IDs
+Click "**New repository secret**" for each:
 
-**Detailed instructions**: See [DEPLOYMENT.md](./DEPLOYMENT.md#step-3-frontend-deployment-vercel--github-actions)
+| Secret Name                   | Example Value                                    |
+| ----------------------------- | ------------------------------------------------ |
+| `RAILWAY_TOKEN`               | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`           |
+| `RAILWAY_BACKEND_SERVICE_ID`  | `aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa`           |
+| `RAILWAY_FRONTEND_SERVICE_ID` | `bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb`           |
+| `VITE_API_URL`                | `https://backend-production-xxxx.up.railway.app` |
 
-### 4️⃣ Add GitHub Secrets
-
-Go to: `GitHub Repository → Settings → Secrets and variables → Actions`
-
-Add these 6 secrets:
-
-- `RAILWAY_TOKEN`
-- `RAILWAY_SERVICE_ID`
-- `VERCEL_TOKEN`
-- `VERCEL_ORG_ID`
-- `VERCEL_PROJECT_ID`
-- `VITE_API_URL`
-
-**Detailed instructions**: See [DEPLOYMENT.md](./DEPLOYMENT.md#step-4-configure-github-secrets)
-
-### 5️⃣ Push and Deploy
-
-```bash
-git push origin main
-```
-
-GitHub Actions will automatically:
-
-- ✅ Test your code
-- ✅ Build both applications
-- ✅ Deploy backend to Railway
-- ✅ Deploy frontend to Vercel
+**That's it!** Push to `main` branch and GitHub Actions will auto-deploy.
 
 ## 📊 Monitor Your Deployment
 
@@ -116,18 +119,17 @@ You'll see:
 https://railway.app/dashboard
 ```
 
-### Vercel Dashboard
+View both services:
 
-```
-https://vercel.com/dashboard
-```
+- Backend deployment status & logs
+- Frontend deployment status & logs
 
 ## 🎉 After Successful Deployment
 
 Your app will be live at:
 
-- **Frontend**: `https://your-app.vercel.app`
-- **Backend**: `https://your-backend.railway.app`
+- **Frontend**: `https://frontend-production-xxxx.railway.app`
+- **Backend**: `https://backend-production-xxxx.railway.app`
 
 ### Test Your App
 
@@ -144,27 +146,49 @@ Your app will be live at:
 
 **Triggers:**
 
-- Push to `main` branch (if backend files changed)
-- Pull requests
+- Push to `main` branch (only if `backend/**` files changed)
+- Changes to workflow file itself
 - Manual trigger
 
 **Jobs:**
 
-1. **Test** - Install dependencies and build
-2. **Deploy** - Deploy to Railway (only on push to main)
+1. **Build & Deploy**
+   - Checkout code
+   - Setup Node.js 20
+   - Install dependencies
+   - Build NestJS app
+   - Deploy to Railway using Railway CLI
+
+**Deployment Command:**
+
+```bash
+railway up --service ${{ secrets.RAILWAY_BACKEND_SERVICE_ID }}
+```
 
 ### Frontend Workflow (`frontend-deploy.yml`)
 
 **Triggers:**
 
-- Push to `main` branch (if frontend files changed)
-- Pull requests
+- Push to `main` branch (only if `frontend/**` files changed)
+- Changes to workflow file itself
 - Manual trigger
 
 **Jobs:**
 
-1. **Test** - Install dependencies and build
-2. **Deploy** - Deploy to Vercel (only on push to main)
+1. **Build & Deploy**
+   - Checkout code
+   - Setup Node.js 20
+   - Install dependencies
+   - Build Vite app with `VITE_API_URL`
+   - Deploy to Railway using Railway CLI (Docker build)
+
+**Deployment Command:**
+
+```bash
+railway up --service ${{ secrets.RAILWAY_FRONTEND_SERVICE_ID }}
+```
+
+**Note**: Frontend uses `frontend/Dockerfile` for containerized deployment with nginx.
 
 ## 💡 Development Workflow
 
@@ -198,79 +222,95 @@ git push origin main
 
 ## 🎯 Benefits of This Setup
 
-✅ **Automated Deployment** - No manual deployment steps
-✅ **Continuous Integration** - Automatic testing on every push
-✅ **Continuous Delivery** - Automatic deployment when tests pass
-✅ **Version Control** - Every deployment tracked in GitHub
-✅ **Rollback Ready** - Easy to revert to previous versions
-✅ **Team Friendly** - Multiple developers can push safely
-✅ **Cost Effective** - Free for most projects
+✅ **Automated Deployment** - Push to `main` = automatic deploy  
+✅ **Path-Based Triggers** - Only deploys changed service  
+✅ **Unified Platform** - Both services on Railway  
+✅ **Docker Support** - Frontend containerized with nginx  
+✅ **Version Control** - Every deployment tracked in GitHub  
+✅ **Rollback Ready** - Easy to revert to previous commits  
+✅ **Free Tier Friendly** - Both services fit in Railway's $5/month credit
 
 ## 📚 Documentation
 
-| Document                               | Purpose                                |
-| -------------------------------------- | -------------------------------------- |
-| [DEPLOYMENT.md](./DEPLOYMENT.md)       | Complete step-by-step deployment guide |
-| [.github/SETUP.md](./.github/SETUP.md) | Quick 5-step setup reference           |
-| [QUICK_START.md](./QUICK_START.md)     | Local development setup                |
-| [README.md](./README.md)               | Project overview                       |
+| Document                                               | Purpose                          |
+| ------------------------------------------------------ | -------------------------------- |
+| [RAILWAY_QUICK_DEPLOY.md](./RAILWAY_QUICK_DEPLOY.md)   | 10-minute deployment guide       |
+| [DEPLOYMENT.md](./DEPLOYMENT.md)                       | Comprehensive deployment details |
+| [.github/RAILWAY_SETUP.md](./.github/RAILWAY_SETUP.md) | Technical reference & secrets    |
+| [QUICK_START.md](./QUICK_START.md)                     | Local development setup          |
+| [README.md](./README.md)                               | Project overview                 |
 
-## 🆘 Need Help?
+## 🆘 Troubleshooting
 
-### Quick Troubleshooting
+### Quick Fixes
 
 **Workflows not running?**
 
-- Check `.github/workflows/` files exist
-- Verify you pushed to `main` branch
-- Check GitHub Actions is enabled in repo settings
+- Verify `.github/workflows/` files exist
+- Check you pushed to `main` branch
+- Ensure GitHub Actions is enabled: `Settings → Actions → Allow all actions`
 
-**Deployment fails?**
+**Backend deployment fails?**
 
-- Check GitHub Secrets are set correctly
-- View logs in Actions tab
-- Verify Railway/Vercel services are active
+- Check `RAILWAY_TOKEN` is valid
+- Verify `RAILWAY_BACKEND_SERVICE_ID` matches Railway dashboard
+- View logs: GitHub Actions → Click failed workflow → View details
+- Check Railway backend logs for errors
+
+**Frontend deployment fails?**
+
+- Verify `frontend/Dockerfile` exists
+- Check `frontend/nginx.conf` exists
+- Ensure `VITE_API_URL` secret is set correctly
+- View Railway frontend build logs
+
+**CORS errors after deployment?**
+
+- Verify backend has `FRONTEND_URL` environment variable
+- Check CORS configuration in `backend/src/main.ts`
+- Ensure URLs don't have trailing slashes
 
 **Build errors?**
 
-- Check Node.js version (should be 20)
-- Verify package-lock.json exists
-- Check environment variables
+- Check Node.js version matches (v20)
+- Verify `package-lock.json` exists in both folders
+- Clear Railway cache: Redeploy from Railway dashboard
 
-### Full Troubleshooting Guide
+### Detailed Troubleshooting
 
-See [DEPLOYMENT.md - Troubleshooting](./DEPLOYMENT.md#troubleshooting)
+See [RAILWAY_SETUP.md - Common Issues](./.github/RAILWAY_SETUP.md#-common-issues)
 
 ## 🎓 What You've Learned
 
 By setting up this project, you now know how to:
 
-- ✅ Create GitHub Actions workflows
-- ✅ Configure CI/CD pipelines
-- ✅ Deploy to Railway (backend)
-- ✅ Deploy to Vercel (frontend)
-- ✅ Manage GitHub Secrets
-- ✅ Automate testing and deployment
-- ✅ Monitor deployments
-- ✅ Handle environment variables
+- ✅ Create GitHub Actions workflows with path-based triggers
+- ✅ Configure CI/CD pipelines for Railway
+- ✅ Deploy Node.js backend to Railway
+- ✅ Deploy React frontend to Railway using Docker
+- ✅ Manage GitHub Secrets securely
+- ✅ Automate deployments on git push
+- ✅ Monitor deployments via GitHub Actions & Railway
+- ✅ Handle environment variables across platforms
 
 ## 🚀 Next Steps
 
-1. **Deploy Now**
+1. **Deploy Now** ⚡
 
-   - Follow the 5 steps above
-   - Get your app live in minutes!
+   - Follow [RAILWAY_QUICK_DEPLOY.md](./RAILWAY_QUICK_DEPLOY.md)
+   - Get your app live in 10 minutes!
 
-2. **Add Features**
+2. **Add Features** 🎨
 
-   - Every push auto-deploys
+   - Every push to `main` auto-deploys
    - Test in production safely
+   - Monitor via GitHub Actions
 
-3. **Advanced Setup** (Optional)
-   - Add automated tests
-   - Setup staging environment
-   - Add deployment notifications
-   - Implement blue-green deployment
+3. **Advanced Setup** (Optional) 🔧
+   - Setup staging environment (separate Railway project)
+   - Add automated tests to workflows
+   - Implement deployment notifications (Discord/Slack)
+   - Add database to Railway project
 
 ---
 
@@ -278,22 +318,33 @@ By setting up this project, you now know how to:
 
 ```bash
 # Local Development
-npm run dev              # Start local server
+cd backend && npm run start:dev   # Backend on :5000
+cd frontend && npm run dev        # Frontend on :5173
 
 # Deploy to Production
 git add .
-git commit -m "message"
-git push origin main     # Auto-deploys via GitHub Actions!
+git commit -m "Add feature"
+git push origin main              # ← Auto-deploys via GitHub Actions!
 
 # View Deployment Status
-# → Go to GitHub Actions tab
+# → GitHub → Actions tab
+# → Railway → Dashboard
 
-# Manual Deploy
-# → GitHub → Actions → Select workflow → Run workflow
+# Manual Deploy (if needed)
+cd backend && railway up
+cd frontend && railway up
+
+# View Logs
+# → GitHub Actions → Click workflow run → View logs
+# → Railway → Service → Deployments → View Logs
 ```
 
 ---
 
-**Ready to deploy?** Follow the [5 steps above](#-to-complete-deployment-follow-these-steps) or check the detailed [DEPLOYMENT.md](./DEPLOYMENT.md) guide!
+**Ready to setup GitHub Actions?**
+
+1. Deploy to Railway first: [RAILWAY_QUICK_DEPLOY.md](./RAILWAY_QUICK_DEPLOY.md)
+2. Get your secrets ready: [RAILWAY_SETUP.md](./.github/RAILWAY_SETUP.md)
+3. Add secrets to GitHub and push!
 
 **Happy deploying!** 🎉🚀

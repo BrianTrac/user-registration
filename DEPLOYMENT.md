@@ -1,15 +1,27 @@
-# Deployment Guide - GitHub Actions CI/CD
+# Deployment Guide - Railway (Full-Stack)
 
-This guide provides step-by-step instructions for deploying both the backend (NestJS) and frontend (React) using **GitHub Actions** for automated CI/CD pipelines.
+> **⚡ Quick Start**: For a streamlined 10-minute deployment guide, see [RAILWAY_QUICK_DEPLOY.md](./RAILWAY_QUICK_DEPLOY.md)
+
+This comprehensive guide shows how to deploy **both frontend and backend** to **Railway** using automated **GitHub Actions** CI/CD.
+
+## 🎯 Why Railway?
+
+✅ **100% Free Tier** - $5 free credit per month  
+✅ **Hosts Both Apps** - Backend + Frontend in one platform  
+✅ **Simple Setup** - No complex configuration  
+✅ **Auto HTTPS** - Free SSL certificates  
+✅ **GitHub Integration** - Auto-deploy on push
+
+---
 
 ## 📋 Pre-Deployment Checklist
 
-- [ ] GitHub repository created and code pushed
-- [ ] Backend builds successfully (`npm run build`)
-- [ ] Frontend builds successfully (`npm run build`)
+- [ ] GitHub repository created
+- [ ] Code pushed to GitHub
+- [ ] Railway account created (free)
 - [ ] GitHub Secrets configured
-- [ ] Hosting platforms selected (Railway for backend, Vercel for frontend)
-- [ ] Domain names ready (optional)
+
+---
 
 ## 🏗️ Architecture Overview
 
@@ -18,23 +30,296 @@ GitHub Repository
        ↓
 GitHub Actions (CI/CD)
        ↓
-   ├── Backend → Railway (Auto-deploy)
-   └── Frontend → Vercel (Auto-deploy)
+    Railway Platform
+       ↓
+   ├── Backend Service (NestJS on port 5000)
+   └── Frontend Service (Vite static files)
 ```
 
-## 🚀 Deployment Strategy
-
-We'll use:
-
-- **Backend**: Railway (with GitHub Actions integration)
-- **Frontend**: Vercel (with GitHub Actions integration)
-- **CI/CD**: GitHub Actions for automated testing and deployment
+Both services hosted on Railway, communicating internally.
 
 ---
 
 ## 📦 Step 1: Prepare Your Repository
 
 ### 1.1 Create GitHub Repository
+
+```bash
+cd d:\KHTN\WebNC\user-registration
+git init
+git add .
+git commit -m "Initial commit: User registration system"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/user-registration.git
+git push -u origin main
+```
+
+### 1.2 Repository Structure
+
+Your repository should have:
+
+```
+user-registration/
+├── .github/
+│   └── workflows/
+│       ├── backend-deploy.yml
+│       └── frontend-deploy.yml
+├── backend/
+│   ├── src/
+│   ├── package.json
+│   └── ...
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── ...
+└── README.md
+```
+
+---
+
+## 🔧 Step 2: Setup Railway Account
+
+### 2.1 Create Railway Account
+
+1. Go to [railway.app](https://railway.app)
+2. Click "Login with GitHub"
+3. Authorize Railway to access your GitHub account
+4. You'll get **$5 free credit per month** (no credit card required initially)
+
+### 2.2 Create New Project
+
+1. Click "New Project"
+2. Select "Deploy from GitHub repo"
+3. Choose your `user-registration` repository
+4. Railway will scan your repository
+
+---
+
+## 🚀 Step 3: Deploy Backend Service
+
+### 3.1 Create Backend Service
+
+1. In your Railway project, click "New Service"
+2. Select "GitHub Repo" → Choose your repo
+3. Configure:
+
+   - **Service Name**: `backend`
+   - **Root Directory**: `backend`
+   - **Start Command**: Leave empty (Railway auto-detects)
+
+4. Railway will automatically detect:
+   - Build Command: `npm install && npm run build`
+   - Start Command: `npm run start:prod`
+
+### 3.2 Add Backend Environment Variables
+
+In Railway Dashboard → Backend Service → Variables:
+
+```env
+NODE_ENV=production
+PORT=5000
+```
+
+**Note:** We'll add `FRONTEND_URL` after deploying the frontend.
+
+### 3.3 Deploy Backend
+
+1. Railway will automatically deploy
+2. Wait for deployment to complete (1-2 minutes)
+3. You'll get a URL like: `https://backend-production-xxxx.up.railway.app`
+4. **Copy this URL** - you'll need it for the frontend
+
+### 3.4 Test Backend
+
+Visit your backend URL:
+
+```
+https://backend-production-xxxx.up.railway.app
+```
+
+You should see the NestJS response or be able to test the API.
+
+---
+
+## 🎨 Step 4: Deploy Frontend Service
+
+### 4.1 Add Nginx Configuration for Frontend
+
+Create `frontend/nginx.conf`:
+
+```nginx
+server {
+    listen 8080;
+    server_name _;
+    root /app/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+}
+```
+
+### 4.2 Add Dockerfile for Frontend
+
+Create `frontend/Dockerfile`:
+
+```dockerfile
+# Build stage
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Build the app
+RUN npm run build
+
+# Production stage
+FROM nginx:alpine
+
+# Copy built files
+COPY --from=builder /app/dist /app/dist
+
+# Copy nginx config
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Expose port
+EXPOSE 8080
+
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+### 4.3 Create Frontend Service in Railway
+
+1. In Railway project, click "New Service"
+2. Select "GitHub Repo" → Choose same repo
+3. Configure:
+   - **Service Name**: `frontend`
+   - **Root Directory**: `frontend`
+
+### 4.4 Configure Frontend Build
+
+In Railway Dashboard → Frontend Service → Settings:
+
+- **Builder**: Dockerfile
+- **Dockerfile Path**: `frontend/Dockerfile`
+- **Port**: `8080`
+
+### 4.5 Add Frontend Environment Variables
+
+In Railway Dashboard → Frontend Service → Variables:
+
+```env
+VITE_API_URL=https://your-backend-url.railway.app
+```
+
+Replace `your-backend-url.railway.app` with your actual backend URL from Step 3.3.
+
+### 4.6 Deploy Frontend
+
+1. Click "Deploy"
+2. Railway will build using Docker
+3. Wait for deployment (2-3 minutes)
+4. You'll get a URL like: `https://frontend-production-yyyy.up.railway.app`
+
+---
+
+## 🔗 Step 5: Connect Services
+
+### 5.1 Update Backend CORS
+
+Go to Backend Service → Variables and add:
+
+```env
+FRONTEND_URL=https://your-frontend-url.railway.app
+```
+
+Replace with your actual frontend URL from Step 4.6.
+
+### 5.2 Redeploy Backend
+
+Backend will automatically redeploy with new CORS settings.
+
+---
+
+## 🔐 Step 6: Setup GitHub Actions
+
+### 6.1 Get Railway Tokens
+
+1. Go to Railway Dashboard
+2. Click on your profile (top right)
+3. Settings → Tokens
+4. Click "Create Token"
+5. Name it: `GitHub Actions`
+6. Copy the token (save it securely!)
+
+### 6.2 Get Service IDs
+
+For **Backend**:
+
+```bash
+# Install Railway CLI
+npm install -g @railway/cli
+
+# Login
+railway login
+
+# Link to backend service
+cd backend
+railway link
+
+# Get service ID
+railway status
+```
+
+Copy the **Service ID** - looks like: `abc123-def456-ghi789`
+
+For **Frontend**:
+
+```bash
+# Link to frontend service
+cd ../frontend
+railway link
+
+# Get service ID
+railway status
+```
+
+Copy this **Service ID** as well.
+
+### 6.3 Add GitHub Secrets
+
+Go to: `https://github.com/YOUR_USERNAME/user-registration/settings/secrets/actions`
+
+Click "New repository secret" and add:
+
+| Name                          | Value               | Description                     |
+| ----------------------------- | ------------------- | ------------------------------- |
+| `RAILWAY_TOKEN`               | Your Railway token  | From Step 6.1                   |
+| `RAILWAY_BACKEND_SERVICE_ID`  | Backend service ID  | From Step 6.2                   |
+| `RAILWAY_FRONTEND_SERVICE_ID` | Frontend service ID | From Step 6.2                   |
+| `VITE_API_URL`                | Your backend URL    | https://backend-xxx.railway.app |
+
+---
+
+## 📁 Step 7: Update GitHub Actions Workflows
+
+### 7.1 Update Backend Workflow
+
+Edit `.github/workflows/backend-deploy.yml`:
 
 ```bash
 cd d:\KHTN\WebNC\user-registration
